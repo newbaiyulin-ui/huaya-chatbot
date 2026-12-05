@@ -1,606 +1,409 @@
+
 <!DOCTYPE html>
-<html lang="zh-TW">
-
+<html lang="zh-Hant">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>話芽｜開始聊天</title>
 
-	<title>話芽｜陪你自在聊天</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-	<style>
-		/* =========================
-		   網頁基本設定
-		========================= */
+        body {
+            margin: 0;
+            background: #f8f8f2;
+            color: #52634d;
+            font-family: "Microsoft JhengHei", sans-serif;
+        }
 
-		* {
-			box-sizing: border-box;
-		}
+        .page {
+            width: min(900px, 94%);
+            margin: 0 auto;
+            padding: 25px 0;
+        }
 
-		body {
-			margin: 0;
-			min-height: 100vh;
-			font-family: "Microsoft JhengHei", Arial, sans-serif;
-			background: #f8f8f2;
-			color: #52634d;
-		}
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
 
-		/* 導覽列 */
+        .logo {
+            color: #78956f;
+            font-size: 25px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
 
-		.navbar {
-			padding: 22px 7%;
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
-			border-bottom: 1px solid #e9eddf;
-		}
+        .back {
+            color: #78956f;
+            text-decoration: none;
+            border: 1px solid #cbd8c4;
+            padding: 9px 16px;
+            border-radius: 20px;
+        }
 
-		.logo {
-			font-size: 25px;
-			font-weight: bold;
-			letter-spacing: 5px;
-			color: #78956f;
-		}
+        .back:hover {
+            background: #edf2e9;
+        }
 
-		.back-button {
-			border: none;
-			background: transparent;
-			color: #87977d;
-			cursor: pointer;
-			font-size: 14px;
-		}
+        .chat-card {
+            background: white;
+            border: 1px solid #e5eadf;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(82, 99, 77, 0.06);
+        }
 
-		/* 聊天主容器 */
+        .chat-header {
+            padding: 22px;
+            text-align: center;
+            border-bottom: 1px solid #edf0e9;
+        }
 
-		.chat-container {
-			width: 90%;
-			max-width: 780px;
-			margin: 35px auto;
-			background: #fffefa;
-			border-radius: 22px;
-			box-shadow: 0 8px 30px rgba(70, 90, 60, 0.06);
-			overflow: hidden;
-		}
+        .chat-header h2 {
+            margin: 0 0 8px;
+            color: #78956f;
+        }
 
-		/* 聊天標題 */
+        .chat-header p {
+            margin: 0;
+            color: #899783;
+            font-size: 14px;
+        }
 
-		.chat-header {
-			text-align: center;
-			padding: 25px;
-			border-bottom: 1px solid #edf0e8;
-		}
+        .needs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
 
-		.character {
-			font-size: 55px;
-			margin-bottom: 8px;
-			animation: float 3s ease-in-out infinite;
-		}
+        .need-tag {
+            background: #edf3e9;
+            color: #718b68;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
 
-		@keyframes float {
-			0%, 100% {
-				transform: translateY(0);
-			}
+        .mode-area {
+            padding: 15px 20px;
+            border-bottom: 1px solid #edf0e9;
+        }
 
-			50% {
-				transform: translateY(-8px);
-			}
-		}
+        .mode-area label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #899783;
+        }
 
-		.chat-header h2 {
-			margin: 5px;
-			font-weight: 500;
-			color: #627b59;
-		}
+        #modeSelect {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #dce5d6;
+            border-radius: 12px;
+            background: #fbfcf8;
+            color: #52634d;
+            font-size: 14px;
+            outline: none;
+        }
 
-		.chat-header p {
-			color: #a0a494;
-			font-size: 13px;
-		}
+        .messages {
+            height: 430px;
+            overflow-y: auto;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
+        }
 
-		/* 需求顯示 */
+        .message {
+            max-width: 78%;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
 
-		.needs-area {
-			padding: 15px 22px;
-			background: #f6f8f1;
-			font-size: 13px;
-			color: #819477;
-			line-height: 2;
-		}
+        .message.bot {
+            align-self: flex-start;
+        }
 
-		.need-tag {
-			display: inline-block;
-			margin: 3px;
-			padding: 4px 12px;
-			border-radius: 20px;
-			background: #e7efdf;
-		}
+        .message.user {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
 
-		/* 模式選擇區 */
+        .sender {
+            font-size: 12px;
+            color: #9aa593;
+        }
 
-		.mode-area {
-			padding: 20px 22px;
-			border-bottom: 1px solid #edf0e8;
-		}
+        .bubble {
+            padding: 13px 16px;
+            border-radius: 17px;
+            line-height: 1.7;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
 
-		.mode-title {
-			font-size: 14px;
-			font-weight: bold;
-			color: #718767;
-			margin-bottom: 12px;
-		}
+        .bot .bubble {
+            background: #edf3e9;
+            border-bottom-left-radius: 4px;
+        }
 
-		.mode-select {
-			width: 100%;
-			padding: 13px;
-			border: 1px solid #dfe7d8;
-			border-radius: 12px;
-			background: white;
-			color: #607458;
-			font-size: 14px;
-			outline: none;
-			cursor: pointer;
-		}
+        .user .bubble {
+            background: #91ad83;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
 
-		.mode-select:focus {
-			border-color: #91ad83;
-		}
+        .input-area {
+            padding: 17px;
+            border-top: 1px solid #edf0e9;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
 
-		.mode-description {
-			margin-top: 10px;
-			font-size: 12px;
-			color: #a0a494;
-			line-height: 1.8;
-		}
+        #messageInput {
+            flex: 1;
+            min-width: 0;
+            resize: none;
+            border: 1px solid #dce5d6;
+            background: #fbfcf8;
+            border-radius: 14px;
+            padding: 13px;
+            font-family: inherit;
+            font-size: 14px;
+            color: #52634d;
+            outline: none;
+        }
 
-		/* 訊息區 */
+        #messageInput:focus {
+            border-color: #91ad83;
+        }
 
-		.messages {
-			height: 380px;
-			padding: 25px;
-			overflow-y: auto;
-			display: flex;
-			flex-direction: column;
-			gap: 18px;
-		}
+        #sendButton {
+            border: none;
+            border-radius: 14px;
+            padding: 13px 20px;
+            background: #91ad83;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+        }
 
-		.message {
-			max-width: 80%;
-			padding: 13px 17px;
-			border-radius: 17px;
-			font-size: 14px;
-			line-height: 1.8;
-			overflow-wrap: anywhere;
-			white-space: pre-wrap;
-		}
+        #sendButton:hover {
+            background: #78956f;
+        }
 
-		.bot {
-			align-self: flex-start;
-			background: #edf3e8;
-			color: #607458;
-			border-bottom-left-radius: 5px;
-		}
+        #sendButton:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
 
-		.user {
-			align-self: flex-end;
-			background: #91ad83;
-			color: white;
-			border-bottom-right-radius: 5px;
-		}
+        .status {
+            min-height: 22px;
+            padding: 0 20px 12px;
+            color: #9aa593;
+            font-size: 12px;
+        }
 
-		/* 輸入區 */
+        @media (max-width: 600px) {
+            .messages {
+                height: 55vh;
+                padding: 15px;
+            }
 
-		.input-area {
-			display: flex;
-			gap: 10px;
-			padding: 18px;
-			border-top: 1px solid #edf0e8;
-		}
+            .message {
+                max-width: 88%;
+            }
 
-		.input-area input {
-			flex: 1;
-			min-width: 0;
-			padding: 14px;
-			border: 1px solid #dfe7d8;
-			border-radius: 25px;
-			outline: none;
-			font-size: 14px;
-		}
+            .input-area {
+                padding: 12px;
+            }
 
-		.input-area input:focus {
-			border-color: #91ad83;
-		}
-
-		.send-button {
-			padding: 0 22px;
-			border: none;
-			border-radius: 25px;
-			background: #91ad83;
-			color: white;
-			cursor: pointer;
-		}
-
-		.send-button:hover {
-			background: #78996d;
-		}
-
-		/* 手機版 */
-
-		@media (max-width: 500px) {
-			.messages {
-				height: 55vh;
-			}
-
-			.chat-container {
-				width: 94%;
-				margin: 20px auto;
-			}
-
-			.input-area {
-				padding: 12px;
-			}
-		}
-	</style>
+            #sendButton {
+                padding: 13px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-	<!-- 導覽列 -->
+<div class="page">
 
-	<nav class="navbar">
-		<div class="logo">話芽</div>
+    <header>
+        <div class="logo">♡ 話芽</div>
+        <a class="back" href="/needs">返回需求選擇</a>
+    </header>
 
-		<button class="back-button"
-				onclick="window.location.href='/needs'">
-			← 返回需求選擇
-		</button>
-	</nav>
+    <main class="chat-card">
 
-	<!-- 聊天主畫面 -->
+        <section class="chat-header">
+            <h2>讓我們開始聊聊吧</h2>
+            <p>不用急著組織好語言，想到什麼都可以說。</p>
 
-	<main class="chat-container">
+            <div class="needs" id="needsDisplay"></div>
+        </section>
 
-		<!-- 角色與標題 -->
+        <section class="mode-area">
+            <label for="modeSelect">選擇聊天模式</label>
 
-		<header class="chat-header">
-			<div class="character">🌱</div>
+            <select id="modeSelect">
+                <option value="auto">自動模式</option>
+                <option value="comfort">安慰模式</option>
+                <option value="companion">陪伴模式</option>
+                <option value="practice">聊天練習</option>
+                <option value="organize">整理思緒</option>
+                <option value="advice">建議模式</option>
+            </select>
+        </section>
 
-			<h2>話芽陪你聊天</h2>
+        <section class="messages" id="messages">
 
-			<p>
-				不必急著表達，我們可以慢慢聊。
-			</p>
-		</header>
+            <div class="message bot">
+                <div class="sender">話芽</div>
+                <div class="bubble">
+                    嗨！歡迎來到話芽。
 
-		<!-- 使用者選擇的需求 -->
+                    這裡不需要刻意找話題，也不用擔心說錯話。
 
-		<section class="needs-area">
-			<strong>今天選擇的需求：</strong>
-			<div id="needTags"></div>
-		</section>
+                    今天想聊些什麼呢？
+                </div>
+            </div>
 
-		<!-- 聊天模式 -->
+        </section>
 
-		<section class="mode-area">
+        <div class="status" id="status"></div>
 
-			<div class="mode-title">
-				🌿 選擇話芽的聊天模式
-			</div>
+        <section class="input-area">
+            <textarea
+                id="messageInput"
+                rows="2"
+                placeholder="輸入你想說的話……"
+            ></textarea>
 
-			<select class="mode-select" id="modeSelect">
+            <button id="sendButton" onclick="sendMessage()">
+                送出
+            </button>
+        </section>
 
-				<option value="auto">✨ 自動判斷模式</option>
+    </main>
 
-				<option value="comfort">🌷 安慰模式</option>
+</div>
+
+<script>
+    const selectedNeeds = {{ needs | tojson }};
 
-				<option value="companion">☁️ 陪伴模式</option>
+    const messages = document.getElementById("messages");
+    const messageInput = document.getElementById("messageInput");
+    const sendButton = document.getElementById("sendButton");
+    const modeSelect = document.getElementById("modeSelect");
+    const statusText = document.getElementById("status");
 
-				<option value="practice">💬 聊天練習模式</option>
+    // 顯示使用者在上一頁選擇的需求
+    const needsDisplay = document.getElementById("needsDisplay");
 
-				<option value="organize">🍃 心情整理模式</option>
+    selectedNeeds.forEach(need => {
+        const tag = document.createElement("span");
+        tag.className = "need-tag";
+        tag.textContent = need;
+        needsDisplay.appendChild(tag);
+    });
 
-				<option value="advice">🌻 建議模式</option>
+    // 建立訊息
+    function addMessage(sender, content) {
+        const message = document.createElement("div");
+        message.className = "message " + sender;
 
-			</select>
+        const name = document.createElement("div");
+        name.className = "sender";
+        name.textContent = sender === "user" ? "你" : "話芽";
 
-			<div class="mode-description" id="modeDescription">
-				話芽會根據你的需求，自動選擇適合的聊天方式。
-			</div>
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.textContent = content;
 
-		</section>
+        message.appendChild(name);
+        message.appendChild(bubble);
 
-		<!-- 訊息顯示 -->
+        messages.appendChild(message);
 
-		<section class="messages" id="messages">
-
-			<div class="message bot">
-				嗨！我是話芽 🌱
-
-				今天想聊些什麼呢？
-				不管是開心的事情，還是煩惱，都可以慢慢告訴我。
-			</div>
-
-		</section>
-
-		<!-- 輸入訊息 -->
-
-		<form class="input-area" id="chatForm">
-
-			<input
-				type="text"
-				id="messageInput"
-				placeholder="輸入你想說的話..."
-				autocomplete="off"
-				required
-			>
-
-			<button class="send-button" type="submit">
-				傳送
-			</button>
-
-		</form>
-
-	</main>
-
-	<script>
-
-		/* =========================
-		   取得 Flask 傳來的需求
-		========================= */
-
-		const selectedNeeds = {{ needs | tojson }};
-
-		const needTags = document.getElementById("needTags");
-
-		if (selectedNeeds.length > 0) {
-
-			selectedNeeds.forEach(function(need) {
-
-				const tag = document.createElement("span");
-
-				tag.className = "need-tag";
-				tag.textContent = need;
-
-				needTags.appendChild(tag);
-
-			});
-
-		} else {
-
-			needTags.textContent = "尚未選擇需求";
-
-		}
-
-		/* =========================
-		   聊天模式設定
-		========================= */
-
-		const modeSelect = document.getElementById("modeSelect");
-
-		const modeDescription =
-			document.getElementById("modeDescription");
-
-		const modeDescriptions = {
-
-			auto: "話芽會根據你的需求與訊息，自動選擇適合的聊天方式。",
-
-			comfort: "溫柔地聆聽你的感受，不急著給你建議。",
-
-			companion: "像朋友一樣自然聊天，陪你延續話題。",
-
-			practice: "陪你練習日常對話，讓聊天變得更自在。",
-
-			organize: "透過問題幫助你整理想法與感受。",
-
-			advice: "提供不同角度的想法，陪你思考可能的做法。"
-
-		};
-
-		// 更新模式說明
-
-		modeSelect.addEventListener("change", function() {
-
-			modeDescription.textContent =
-				modeDescriptions[modeSelect.value];
-
-		});
-
-		/* =========================
-		   自動判斷聊天模式
-		========================= */
-
-		function detectMode(message) {
-
-			const text = message.toLowerCase();
-
-			// 先檢查使用者最初選擇的需求
-
-			const needsText = selectedNeeds.join(" ");
-
-			if (needsText.includes("練習聊天")) {
-				return "practice";
-			}
-
-			if (needsText.includes("整理心情")) {
-				return "organize";
-			}
-
-			if (needsText.includes("需要安慰")) {
-				return "comfort";
-			}
-
-			if (needsText.includes("需要建議")) {
-				return "advice";
-			}
-
-			if (needsText.includes("需要陪伴")) {
-				return "companion";
-			}
-
-			// 再依照目前訊息判斷
-
-			if (
-				text.includes("難過") ||
-				text.includes("傷心") ||
-				text.includes("委屈") ||
-				text.includes("失落") ||
-				text.includes("哭") ||
-				text.includes("累") ||
-				text.includes("不開心")
-			) {
-				return "comfort";
-			}
-
-			if (
-				text.includes("怎麼辦") ||
-				text.includes("建議") ||
-				text.includes("該不該") ||
-				text.includes("如何解決")
-			) {
-				return "advice";
-			}
-
-			if (
-				text.includes("練習") ||
-				text.includes("不知道怎麼聊") ||
-				text.includes("開話題")
-			) {
-				return "practice";
-			}
-
-			if (
-				text.includes("整理") ||
-				text.includes("想不清楚") ||
-				text.includes("很亂")
-			) {
-				return "organize";
-			}
-
-			return "companion";
-
-		}
-
-		/* =========================
-		   不同模式的回覆
-		   目前是規則式示範，尚未接入真正 AI
-		========================= */
-
-		function generateReply(message, mode) {
-
-			const text = message.toLowerCase();
-
-			// 安慰模式
-
-			if (mode === "comfort") {
-
-				if (
-					text.includes("難過") ||
-					text.includes("傷心") ||
-					text.includes("委屈")
-				) {
-					return "聽起來這件事真的讓你不好受。你不用急著整理好自己的情緒，我願意先聽你慢慢說。🌷";
-				}
-
-				return "我有在聽。你的感受值得被重視，不需要急著讓自己振作起來。可以多告訴我一點嗎？";
-			}
-
-			// 陪伴模式
-
-			if (mode === "companion") {
-
-				return "原來如此！我想再多了解一點。這件事對你來說，最有趣或最特別的地方是什麼呢？☁️";
-			}
-
-			// 聊天練習模式
-
-			if (mode === "practice") {
-
-				return "我們來練習看看！如果我是你的同學，我可能會接著問：「真的嗎？後來發生什麼事了？」你也可以試著用自己的方式回答。💬";
-			}
-
-			// 心情整理模式
-
-			if (mode === "organize") {
-
-				return "我們可以慢慢整理，不用一次想清楚。你覺得這件事最讓你在意的是哪個部分呢？🍃";
-			}
-
-			// 建議模式
-
-			if (mode === "advice") {
-
-				return "我們可以一起想想。或許先把事情分成「目前能改變的」和「暫時不能改變的」，會比較容易找到下一步。你覺得呢？🌻";
-			}
-
-			return "我們可以慢慢聊，不用急著找到答案。🌱";
-
-		}
-
-		/* =========================
-		   聊天訊息功能
-		========================= */
-
-		const messages = document.getElementById("messages");
-
-		const chatForm = document.getElementById("chatForm");
-
-		const messageInput = document.getElementById("messageInput");
-
-		// 新增訊息
-
-		function addMessage(text, type) {
-
-			const message = document.createElement("div");
-
-			message.className = "message " + type;
-
-			message.textContent = text;
-
-			messages.appendChild(message);
-
-			messages.scrollTop = messages.scrollHeight;
-
-		}
-
-		// 傳送訊息
-
-		chatForm.addEventListener("submit", function(event) {
-
-			event.preventDefault();
-
-			const text = messageInput.value.trim();
-
-			if (text === "") {
-				return;
-			}
-
-			// 顯示使用者訊息
-
-			addMessage(text, "user");
-
-			messageInput.value = "";
-
-			// 判斷目前使用模式
-
-			let currentMode = modeSelect.value;
-
-			if (currentMode === "auto") {
-
-				currentMode = detectMode(text);
-
-			}
-
-			// 產生對應回覆
-
-			setTimeout(function() {
-
-				const reply = generateReply(text, currentMode);
-
-				addMessage(reply, "bot");
-
-			}, 500);
-
-		});
-
-	</script>
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    // 傳送訊息
+    async function sendMessage() {
+        const message = messageInput.value.trim();
+
+        if (!message) {
+            return;
+        }
+
+        addMessage("user", message);
+
+        messageInput.value = "";
+        messageInput.focus();
+
+        sendButton.disabled = true;
+        statusText.textContent = "話芽正在思考……";
+
+        try {
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: message,
+                    mode: modeSelect.value
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "訊息傳送失敗");
+            }
+
+            addMessage("bot", data.reply);
+
+            statusText.textContent =
+                "目前使用：" + data.mode_name;
+
+        } catch (error) {
+            addMessage(
+                "bot",
+                "抱歉，剛剛似乎出了點問題，請稍後再試一次。"
+            );
+
+            statusText.textContent = error.message;
+
+        } finally {
+            sendButton.disabled = false;
+            messageInput.focus();
+        }
+    }
+
+    // Enter 送出，Shift + Enter 換行
+    messageInput.addEventListener("keydown", function(event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            sendMessage();
+        }
+    });
+
+</script>
 
 </body>
 </html>
